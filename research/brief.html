@@ -1,0 +1,149 @@
+<!doctype html><meta charset="utf-8"><title>Geoizer research brief</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Space+Grotesk:wght@400;600&display=swap">
+<style>body{background:#0b0807;color:#f4ece4;font:15px/1.6 "Space Grotesk",system-ui;max-width:820px;margin:40px auto;padding:0 24px}
+h1,h2{font-family:Fraunces,serif;font-weight:400} h1{font-size:2rem} h2{color:#ff8a3d;margin-top:2em;border-top:1px solid #2a201b;padding-top:.8em}
+a{color:#ffc27a;word-break:break-all} b,strong{color:#fff} li{margin:.25em 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px} td,th{border:1px solid #3b2d25;padding:6px 8px;text-align:left;vertical-align:top} th{background:#1a1411}</style>
+<h1>Synth design + free Earth data: research brief (2026-12-01)</h1>
+<h2>What makes Serum / Vital feel intuitive</h2>
+<p>Most of this comes from user forums and reviews. None of it is from controlled studies.
+- <strong>You can see what's modulating what.</strong>
+  - A KVR user: Serum's "presentation is elegant and I can tell at a glance what is modulating what". Shaping curves, then dragging them onto a knob, was "instantly intuitive".
+  - Serum shows modulation depth on the knob it's routed to. In Vital, every routing gets a visual cue.
+- <strong>Direct manipulation.</strong>
+  - In Serum, you drag a modulator's handle onto a control, and Alt-drag sets the depth (MusicRadar).
+  - Vital previews the sound of a connection "before you drop" it (Synthtopia).
+- <strong>Animated, real-time displays.</strong>
+  - Vital animates the wavetable, filter, LFO, envelope and modulation, with motion blur so fast modulation stays readable.
+  - A Vital forum post says the visuals "give you a clearer sense and understanding of what's going on".
+- <strong>Macros.</strong> Serum's 4 macros each move several controls at once.
+- <strong>Complaints.</strong> People object to subscription tiers, too few presets at launch, and hardware-emulation layouts that are awkward with a mouse (VI-Control).</p>
+<h2>What makes a wavetable synth like Serum or Vital technically possible</h2>
+<ul>
+<li><strong>Single-cycle frames</strong> stored as power-of-two tables. Earlevel derives 2048 samples per frame: 368 harmonics for a 40 Hz base, ×2 for Nyquist, ×2 again for headroom, rounded up.</li>
+<li><strong>Mipmapping.</strong> Each table gets band-limited copies (FFT, zero the bins above Nyquist, inverse FFT), roughly one per octave, chosen by pitch. The top table is always a sine.</li>
+<li><strong>Trade-off.</strong> Switching between copies changes the top harmonics. The fixes are oversampling the oscillator and decimating its output, or a crossover around sample rate / 3 (Earlevel).</li>
+<li><strong>Interpolation.</strong> Linear interpolation is usual. Aliasing returns if the table is critically sampled.</li>
+<li><strong>Vital</strong> adds spectral and phase "warp" (it edits the frame in the frequency domain), efficient unison, and drag-and-drop modulation.</li>
+</ul>
+<h2>What Geoizer does now (changes made from this research)</h2>
+<ul>
+<li><strong>Blend</strong> knob (Place ↔ Terrain), an equal-power crossfade of the ambient layers and the keys voice. It lives in the dock and the Terrain panel, kept in sync. This replaced the Place / Terrain / Both buttons.</li>
+<li><strong>Contour.</strong> Transients no longer make drum sounds. They drive a shared accent signal: rises open the filters, drops darken them (±1800 cents), and both nudge the table position. It affects the Ridge drone and every held note.</li>
+<li><strong>Live modulation dot</strong> on the Position knob, showing where Scan has moved it right now (Serum/Vital-style).</li>
+<li><strong>Hover info line</strong> in the dock (like Ableton's Info View): every knob explains itself in plain words.</li>
+<li>Plain-language captions. "Quantize hits" became <strong>Lock to beat</strong>.</li>
+</ul>
+<h2>Free data, verified from a file:// page (2026-12-01, fetch from headless Chrome)</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Works from the browser</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open-Meteo Air Quality (CAMS)</td>
+<td>yes</td>
+<td>methane, CO₂, PM2.5, PM10, NO₂, O₃, SO₂, CO, dust, aerosol depth, UV, pollen, US/EU AQI</td>
+</tr>
+<tr>
+<td>Open-Meteo Marine</td>
+<td>yes</td>
+<td>wave height, period, direction, swell, sea surface temperature</td>
+</tr>
+<tr>
+<td>Open-Meteo Flood (GloFAS)</td>
+<td>yes</td>
+<td>daily river discharge</td>
+</tr>
+<tr>
+<td>Open-Meteo Archive (already used)</td>
+<td>yes</td>
+<td>temperature, rain, wind, cloud, snow, 1940 onward</td>
+</tr>
+<tr>
+<td>USGS earthquakes</td>
+<td>yes</td>
+<td>quakes near the pin: magnitude, depth, time</td>
+</tr>
+<tr>
+<td>GBIF</td>
+<td>yes</td>
+<td>species occurrence records</td>
+</tr>
+<tr>
+<td>iNaturalist</td>
+<td>yes</td>
+<td>species counts, including birds and frogs</td>
+</tr>
+<tr>
+<td>Overpass (OpenStreetMap)</td>
+<td>yes</td>
+<td>roads, rails, buildings, rivers, parks</td>
+</tr>
+<tr>
+<td>NASA GIBS WMTS</td>
+<td>yes (ACAO *)</td>
+<td>night lights (Black Marble), fires, snow, NO₂ imagery tiles</td>
+</tr>
+<tr>
+<td>OpenAQ</td>
+<td>no (its FAQ says browser CORS is blocked)</td>
+<td>ground-station PM data</td>
+</tr>
+</tbody>
+</table>
+<h2>Data → sound ideas</h2>
+<p>Each idea is a modulation source or a part of the arrangement, not a new layer of noise.
+- <strong>Methane / CO₂ → "pressure"</strong>
+  - Slow detune drift and a beating chorus between voices. More methane gives more unrest.
+  - It's the only data here that should sound uncomfortable. Use it honestly, and don't make it pretty.
+- <strong>PM2.5 / NO₂ / dust → haze</strong>
+  - Lowpass on the master plus grain in the reverb. Dirty air sounds literally muffled.
+  - Show the AQI number on screen.
+- <strong>Ozone / UV → brightness and shimmer</strong> on the top octave.
+- <strong>Night lights (Black Marble) → a human-presence layer</strong>, as a second wavetable read from the light map. Dark wilderness gives near-silence, cities a dense glow.
+- <strong>River discharge → the tempo of the Flow layer</strong> and the length of the delay feedback. Floods surge.
+- <strong>Waves (marine) → a swell LFO.</strong> Coasts and open ocean finally make sound: wave period sets the LFO rate and height sets its depth. This turns the ocean silence into the sea's own rhythm.
+- <strong>Earthquakes → rare sub-bass events and an envelope</strong>, by magnitude and depth, quantized to the bar. Realistically these happen weeks apart, so replay a year of them compressed into the drift.
+- <strong>Species (iNaturalist / GBIF) → which birdsong or insect samples play.</strong> Biophony already has an SNR-filtered library, so it could share samples. Species count → density.
+- <strong>OSM roads and rail → the Grid layer's rhythm pattern</strong>, read from the actual street geometry instead of random steps.
+- <strong>Fires (GIBS / VIIRS) → crackle bursts.</strong>
+- <strong>Pollen → seasonal sparkle.</strong></p>
+<h2>Full production (what "a whole track from a pin" could be)</h2>
+<ol>
+<li><strong>Sources → macros.</strong> Group everything into 4 macro knobs with plain names, like Serum's 4 macros: <strong>Land</strong> (terrain blend), <strong>Life</strong> (vegetation, species), <strong>Air</strong> (methane, PM, ozone), <strong>Water</strong> (rain, rivers, waves). Each is modulated by its data, and you can override any of them.</li>
+<li><strong>Modulation matrix view.</strong> A Vital-style list of every data → sound link with a depth slider, plus a live meter showing what the data is doing right now.</li>
+<li><strong>Arrangement.</strong> "Produce" renders a track by walking time:</li>
+<li>Years drift across verses.</li>
+<li>Seasons (hourly or daily data) become the bar-level motion.</li>
+<li>Sections: intro is terrain only, then place layers enter, then air and water, and the outro is a low-data fade.</li>
+<li><strong>Render.</strong> Offline WAV plus stems (OfflineAudioContext, as in the biophony-short pipeline) and a MIDI export of the played and generated notes.</li>
+<li><strong>Visuals.</strong> A 4:5 video render of the globe, terrain panel and scopes with captions saying what each sound is. The biophony-short pipeline already does this.</li>
+<li><strong>Credits panel</strong> for every data source (CAMS / Open-Meteo, ECMWF, USGS, GBIF, iNat, OSM, NASA GIBS, EOX, AWS Terrain Tiles).</li>
+</ol>
+<h2>Open questions for Anish</h2>
+<ul>
+<li>Should air-quality data be allowed to make places sound worse? This is honest sonification, but it's a design choice.</li>
+<li>Which of the 4 macros to build first.</li>
+</ul>
+<h2>Sources</h2>
+<ul>
+<li>KVR Serum UI comments: https://www.kvraudio.com/forum/viewtopic.php?p=8899217 , https://www.kvraudio.com/forum/viewtopic.php?p=8059223</li>
+<li>Synthtopia on Vital: https://www.synthtopia.com/content/2020/11/21/new-software-synthesizer-vital-designed-to-let-you-warp-waves-in-new-ways/</li>
+<li>Vital forum: https://forum.vital.audio/t/vital-by-design-will-make-a-generation-of-better-sound-designers/5641</li>
+<li>MusicRadar, Serum modulation: https://www.musicradar.com/how-to/how-to-understand-xfer-records-serums-modulation-setup</li>
+<li>Ableton x Steve Duda: https://www.ableton.com/en/blog/teaching-yourself-make-music-software-steve-duda-conversation/</li>
+<li>EDM Prod, Duda episode: https://www.edmprod.com/episode-157-steve-duda/</li>
+<li>Earlevel wavetable oscillator series: https://www.earlevel.com/main/2012/05/03/a-wavetable-oscillator-part-1/ , https://www.earlevel.com/main/2012/05/08/a-wavetable-oscillator-part-2/</li>
+<li>Wavetable aliasing threads: https://forum.juce.com/t/wavetable-synthesis-producing-artifacts-at-high-frequencies-how-to-fix-this-aliasing/34824 , https://electricdruid.net/?p=224</li>
+<li>VI-Control, synth GUI thread: https://vi-control.net/community/threads/which-synth-gui-approach-do-you-prefer-examples-inside.162989/</li>
+<li>Open-Meteo Air Quality: https://open-meteo.com/en/docs/air-quality-api</li>
+<li>OpenAQ FAQ (CORS): https://docs.openaq.org/about/faq</li>
+<li>Sonification review (Frontiers 2022): https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.1020102/pdf</li>
+<li>Photosynthesiser thesis (Plymouth): https://pearl.plymouth.ac.uk/bitstream/10026.1/16182/1/2020BRAND10513433RESM.pdf</li>
+<li>ESCaper (ICAD 2015): https://eprints-gro.gold.ac.uk/17365/1/WolfGlinerFiebrink_ICAD2015%20%281%29.pdf</li>
+</ul>

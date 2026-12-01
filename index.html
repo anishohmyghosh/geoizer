@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geoizer</title>
+<meta name="description" content="Drop a pin anywhere on Earth and play the synthesizer its satellite imagery builds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="core" aria-hidden="true"><i></i></span><h1>Geoizer</h1></div>
+  <div class="where" id="where" hidden><h2 id="placeName">—</h2><span class="coords" id="coords"></span><span class="status" id="status" role="status"></span></div>
+  <div class="prod">
+    <div class="prog" id="prog" hidden><span id="progLbl">Intro</span><i><b id="progBar"></b></i></div>
+    <button class="chip sm" id="rec" aria-pressed="false" data-help="Record: capture everything you hear (keys too) and download it when you stop">● Record</button>
+    <button class="chip sm" id="produce" aria-pressed="false" data-help="Produce track: Geoizer arranges a 2½-minute piece from this place (terrain intro, life and water enter, the air turns, return) and records it">Produce track</button>
+    <button class="play big" id="play" aria-pressed="false" aria-label="Play" data-help="Play / pause the place's ambient sound. The keys always play">▶</button>
+  </div>
+</header>
+
+<main class="app">
+  <section class="globe col">
+    <h3 class="step"><b>1</b> Pick a place</h3>
+    <div class="mapwrap">
+      <div id="map" aria-label="Globe. Click anywhere to drop a pin."></div>
+      <div class="globe-year" id="globeYear">2024</div>
+      <div class="hint" id="hint">Click anywhere on the globe</div>
+    </div>
+  </section>
+
+  <section class="machine" id="machine">
+    <div class="intro" id="intro">
+      <p class="kicker">How it works</p>
+      <h2>Every place on Earth is an instrument.</h2>
+      <ol>
+        <li><b>Pick a place</b> on the globe.</li>
+        <li><b>Geoizer reads it</b>: eight years of satellite images, the shape of the land, the air, water, wildlife and city around it.</li>
+        <li><b>Each thing becomes part of the sound.</b> Play it, shape it with four big knobs, play the keys, or let it produce a whole track.</li>
+      </ol>
+      <p class="kicker" style="margin-top:22px">Or start somewhere</p>
+      <div class="tries" id="tries"></div>
+    </div>
+
+    <div class="rack" id="rack" hidden>
+      <!-- column 2: what it reads -->
+      <div class="col reads">
+        <h3 class="step"><b>2</b> What it reads</h3>
+        <div class="viewer">
+          <canvas id="sat" width="512" height="512" aria-label="Satellite image of the pinned area"></canvas>
+          <div class="vyear" id="vyear">2016</div>
+          <label class="seeing" data-help="Show how the machine classifies the ground: ice, water, plants, bare ground, built"><input type="checkbox" id="seeing"> What it sees</label>
+          <div class="legend" id="legend" hidden></div>
+          <div class="ocean-note" id="oceanNote" hidden><b>Open ocean</b><span>No land to read here.</span></div>
+        </div>
+        <div class="timeline">
+          <button class="chip sm" id="drift" aria-pressed="false" data-help="Drift through years: the place slowly changes from 2016 to 2024 and the sound follows">Drift years</button>
+          <div class="track">
+            <input id="t" type="range" min="0" max="7" step="0.005" value="7" aria-label="Year in view" data-help="Year: drag to hear the place in another year">
+            <div class="ticks" id="ticks"></div>
+          </div>
+          <div class="driftopts">
+            <div class="seg" role="group" aria-label="Drift speed"><button class="chip xs" data-speed="0.05">Slow</button><button class="chip xs" data-speed="0.14" aria-pressed="true">Med</button><button class="chip xs" data-speed="0.4">Fast</button></div>
+            <div class="seg" role="group" aria-label="Drift pattern"><button class="chip xs" data-mode="loop" aria-pressed="true">Loop</button><button class="chip xs" data-mode="bounce">Bounce</button></div>
+          </div>
+        </div>
+        <div class="tviews" id="terrain">
+          <figure data-help="Height map: brighter = higher. The orange line is the slice being played as the waveform. Drag up or down to choose a slice. Dots are cliffs that move the sound"><canvas id="hmap" width="384" height="384" aria-label="Height map of the pinned area"></canvas>
+            <figcaption>Height · <span id="tsub">reading…</span></figcaption></figure>
+          <figure data-help="Wavetable: every west→east slice of the land is one waveform, stacked north (back) to south (front). The orange one is playing"><canvas id="wtview" width="560" height="384" aria-label="Wavetable built from elevation profiles"></canvas>
+            <figcaption>Land as waveforms</figcaption></figure>
+        </div>
+        <div class="strip" id="strip" data-face="place">
+          <div class="shead">
+            <div class="tabs" role="tablist" aria-label="Show">
+              <i class="tabind" aria-hidden="true"></i>
+              <button role="tab" data-face="place" aria-selected="true" data-help="Place: key, mood, space, tempo and breath, all set by the data. Click one to change it">Place</button>
+              <button role="tab" data-face="wave" aria-selected="false" data-help="Wavetable: shape the terrain oscillator">Wavetable</button>
+            </div>
+            <span class="shint" id="shint">Set by the data · click one to change it</span>
+            <span id="lockSlot"></span>
+          </div>
+          <div class="sbody">
+            <div class="globals face" id="gTiles"></div>
+            <div class="wtctrls face" id="wtCtrls"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- column 3: how it sounds -->
+      <div class="col sounds">
+        <h3 class="step"><b>3</b> How it sounds</h3>
+        <div class="macros" id="macros"></div>
+        <div class="tctrls" id="tctrls"></div>
+        <div class="lhead"><span>Layers</span><button class="chip xs" id="openConns" data-help="See every data → sound link with its live value and a depth slider">All 29 connections →</button></div>
+        <div class="layers" id="layers"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="gpop" id="gpop" hidden role="dialog"></div>
+<div class="take" id="take" hidden role="dialog" aria-label="New recording"></div>
+
+<aside class="drawer" id="drawer" hidden aria-label="Connections">
+  <div class="dhead"><h3>Connections</h3><span>Each data type drives one synth parameter. Hover a row to see why. Double-click a slider to reset.</span><button class="chip sm" id="closeConns" aria-label="Close">✕</button></div>
+  <details class="conns" id="conns" open hidden><summary></summary></details>
+  <div id="connList"></div>
+  <p class="credits">Elevation: AWS Terrain Tiles (Mapzen/Tilezen). Air quality, waves and rivers: Copernicus CAMS & GloFAS via Open-Meteo. Earthquakes: USGS. Species: iNaturalist. Roads and rail: © OpenStreetMap contributors. Night lights: NASA Black Marble via GIBS. Imagery: Sentinel-2 cloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data). Plant health: NASA MODIS MOD13Q1 NDVI via ORNL DAAC. Climate: Open-Meteo historical archive. Ground types are estimated from visible colour, so clouds can read as ice and shadows as water.</p>
+</aside>
+
+<section class="dock" aria-label="Keyboard">
+  <div class="dock-ctrls">
+    <div class="row">
+      <span class="lbl">Keys</span>
+      <button class="chip xs" id="octDown" aria-label="Octave down" data-help="Octave down (Z)">−</button><span class="oct" id="oct">C3–C5</span><button class="chip xs" id="octUp" aria-label="Octave up" data-help="Octave up (X)">+</button>
+      <button class="chip xs" id="snap" aria-pressed="true" data-help="Snap to scale: wrong notes slide to the nearest note in this place's scale">Snap to scale</button>
+      <button class="chip xs" id="midi" aria-pressed="false" data-help="Connect a MIDI keyboard (Chrome/Edge)">MIDI</button>
+      <canvas id="keyScope" width="260" height="34" aria-hidden="true"></canvas>
+    </div>
+    <div class="row"><span class="voice" id="voice"></span></div>
+    <div class="row knobs" id="adsr"></div>
+    <p class="khelp"><span id="info">Keys: A W S E D F T G Y H U J K · hover anything to learn what it does</span> <span id="midiState"></span></p>
+  </div>
+  <div class="keys" id="keys"></div>
+</section>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="js/data.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/earth.js"></script>
+<script src="js/synth.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
