@@ -113,24 +113,6 @@
     return out;
   };
 
-  /* ---------- hillshade for the panel ---------- */
-  GZ.hillshade = ter => {
-    const cv = document.createElement('canvas'); cv.width = cv.height = G;
-    const cx = cv.getContext('2d'), im = cx.createImageData(G, G), d = im.data, z = ter.z;
-    const zs = 1 / Math.max(1, ter.pxm), L = [-0.6, -0.6, 0.55]; const ln = Math.hypot(...L); L.forEach((v, i) => (L[i] = v / ln));
-    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
-      const i = y * G + x, dx = (z[y * G + Math.min(G - 1, x + 1)] - z[y * G + Math.max(0, x - 1)]) * zs * 0.5 * 2.2;
-      const dy = (z[Math.min(G - 1, y + 1) * G + x] - z[Math.max(0, y - 1) * G + x]) * zs * 0.5 * 2.2;
-      const nl = Math.hypot(dx, dy, 1), shade = Math.max(0, (-dx * L[0] - dy * L[1] + L[2]) / nl);
-      const h = (z[i] - ter.lo) / Math.max(1, ter.relief);
-      // ember ramp: low = deep brown, high = warm sand, lit by the hillshade
-      const r = 40 + h * 150, g = 26 + h * 105, b = 20 + h * 60, m = 0.35 + shade * 0.9;
-      d[i * 4] = Math.min(255, r * m); d[i * 4 + 1] = Math.min(255, g * m); d[i * 4 + 2] = Math.min(255, b * m); d[i * 4 + 3] = 255;
-    }
-    cx.putImageData(im, 0, 0);
-    return cv;
-  };
-
   /* ---------- AudioWorklet oscillator (inline module) ---------- */
   // data: URL, because blob: URLs from a file:// page have a null origin and Chrome refuses them as worklet modules
   GZ.WORKLET = 'data:application/javascript;charset=utf-8,' + encodeURIComponent(`

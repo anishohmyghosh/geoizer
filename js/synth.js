@@ -1,7 +1,9 @@
-/* Geoizer synth.
-   Ambient engine: one layer per thing the satellite sees, plus global controls from plant health
-   and climate. Keys engine: a polyphonic voice whose timbre is mixed from the same layers, so
-   the place decides what a played note sounds like. Open ocean (no land) is silent. */
+/* Geoizer synth (Web Audio).
+   Ambient engine: one layer per thing the place has (Ridge = the terrain wavetable, Glass, Flow, Canopy,
+   Bedrock, Grid, Spark, Swell, Critters, Glow), plus key / scale / tempo / breath from climate and plant
+   health. GZ.CONN is the 1:1 map: every data type drives exactly one synth parameter, scaled by its depth
+   and its group macro (Land, Life, Air, Water). Keys: a voice mixed from the place's layers and the terrain
+   wavetable. Master: air-quality dirt chain → chorus → filter → air shelf → compressor. Open ocean plays only the swell. */
 (function () {
   const GZ = (window.GZ = window.GZ || {});
   let A = null, dirt = null, recDest = null, amb, ambFx, bus, breathAmp, breathLfo, breathDepth, mFilter, comp, master, verb, wet, dl, fb, noiseBuf, keyBus, keySend, shaper;
@@ -68,7 +70,7 @@
   const CN = Object.fromEntries(GZ.CONN.map(c => [c.id, c]));
   const dep = id => { const c = CN[id]; return c.depth * GZ.MACROS[c.group]; };     // how much this link acts right now
   const act = id => (CN[id].has ? CN[id].n * dep(id) : 0);                          // data × depth × macro
-  const LINK = { glass: 'ice', flow: 'water', canopy: 'veg', bedrock: 'bare', grid: 'built', spark: 'tex', ridge: 'relief', swell: 'waveh', critters: null, glow: 'lights' };
+  const LINK = GZ.LINK = { glass: 'ice', flow: 'water', canopy: 'veg', bedrock: 'bare', grid: 'built', spark: 'tex', ridge: 'relief', swell: 'waveh', critters: null, glow: 'lights' };
   const GROUP = { glass: 'land', flow: 'water', canopy: 'life', bedrock: 'land', grid: 'life', spark: 'land', ridge: 'land', swell: 'water', critters: 'life', glow: 'life' };
   GZ.setMacro = (k, v) => { GZ.MACROS[k] = v; applyEarthFx(); GZ.refresh(); };
   GZ.setDepth = (id, v) => { CN[id].depth = v; applyEarthFx(); GZ.refresh(); };
@@ -197,7 +199,6 @@
   grid.make = () => { grid.filt.type = 'bandpass'; grid.step = 0; grid.next = 0; grid.pat = euclid(16, 6); grid.rail = euclid(16, 0); };
   function euclid(n, k) { const out = []; for (let i = 0; i < n; i++) out.push(k > 0 && Math.floor((i * k) / n) !== Math.floor(((i - 1) * k) / n)); return out; }
   GZ.euclid = euclid;
-  const ARP = [0, 2, 4, 2, 5, 4, 7, 4];
   grid.update = f => {
     const cut = 900 + f.urban * 1800 + grid.tone * 1200;
     glide(grid.filt.frequency, cut); grid.common(1.4);
@@ -614,6 +615,11 @@
     let b0 = 0, b1 = 0; for (let i = 0; i < nd.length; i++) { const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.05; b1 = 0.96 * b1 + w * 0.2; nd[i] = (b0 + b1 + w * 0.1) * 0.8; }
     shaper = new Float32Array(1024); for (let i = 0; i < 1024; i++) shaper[i] = Math.tanh((i / 512 - 1) * 3);
     master = A.createGain(); master.gain.value = 0.9; master.connect(A.destination);
+    // metering: a mono scope tap and left/right level meters after the master
+    GZ.masterAn = A.createAnalyser(); GZ.masterAn.fftSize = 2048; master.connect(GZ.masterAn);
+    const split = A.createChannelSplitter(2); master.connect(split);
+    GZ.meterL = A.createAnalyser(); GZ.meterR = A.createAnalyser(); GZ.meterL.fftSize = GZ.meterR.fftSize = 1024; split.connect(GZ.meterL, 0); split.connect(GZ.meterR, 1);
+    master.gain.value = GZ.masterGain ?? 0.9;
     comp = A.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.connect(master);
     // master: [breath] → dirt (NO2 drive, dust crush) → chorus (CH4 depth, CO2 rate) → filter (haze, O3 resonance) → air shelf (UV) → comp
     const shelf = A.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 7000; shelf.gain.value = 0; shelf.connect(comp);
@@ -669,6 +675,9 @@
     return 0.5 + 0.5 * Math.sin(2 * Math.PI * P.breath * t);
   };
   GZ.isPlaying = () => playing;
+  GZ.masterGain = 0.9;
+  GZ.setMaster = g => { GZ.masterGain = g; if (master) master.gain.setTargetAtTime(g, A.currentTime, 0.05); };
+  GZ.isPreviewing = () => !!solo;
   // press-and-hold a layer's dot: hear just that layer (works while paused too)
   GZ.preview = async (id, on) => {
     if (!A) build(); await A.resume();
