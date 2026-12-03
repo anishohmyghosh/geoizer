@@ -277,3 +277,30 @@ figcaption{font:600 10px var(--ui);letter-spacing:.12em;color:var(--muted)}
   .datas{display:none}
 }
 @media (prefers-reduced-motion:reduce){ :root{--b:.5!important} }
+
+/* ================= phones (fix 2026-12-02: nothing wider than the screen) ================= */
+@media (max-width:640px){
+  html,body{height:auto;overflow-x:clip}
+  body{overflow-y:visible}
+  .top{height:auto;flex-wrap:wrap;gap:10px 14px;padding:10px 12px}
+  .top h2,#placeName{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .top > div{min-width:0}
+  .coords{white-space:normal}
+  .hbtns{margin-left:0;flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start}
+  .app{padding:8px;gap:8px}
+  .phead{height:auto;min-height:44px;flex-wrap:wrap;row-gap:6px;padding:8px 12px}
+  .blend{margin-left:0;flex:1 1 100%}
+  .blend input{flex:1;width:auto;min-width:0}
+  .pill{white-space:nowrap}
+  .gtabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gtab{font-size:11px;letter-spacing:.06em;padding:0 8px;gap:6px;min-width:0}
+  .take{left:12px;right:12px;width:auto}
+  .explore{height:62vh}
+  .osc{height:470px}
+  .oscviz{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .row .src{overflow:hidden} .row .src b{overflow:hidden;text-overflow:ellipsis}
+  .knobrow{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:10px}
+  .panes{height:168px}
+  .thead,.row{grid-template-columns:18px minmax(0,1fr) 64px 84px 24px;gap:8px;padding:0 10px}
+  .thead > :nth-child(3),.thead > :nth-child(5),.row > :nth-child(3),.row > :nth-child(5){display:none}
+}
