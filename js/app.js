@@ -6,8 +6,8 @@
   const GZ = window.GZ, YEARS = GZ.YEARS, $ = id => document.getElementById(id);
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ACCENT = '#ff8a3d';
-  const GCOL = { land: '#e8a947', life: '#8fbf4f', air: '#a98bd6', water: '#62a6d9' };
+  const ACCENT = '#7fd4ff';
+  const GCOL = { land: '#cbb995', life: '#8fbf4f', air: '#a98bd6', water: '#62a6d9' };
 
   /* ================= big map (flat) ================= */
   const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
@@ -25,7 +25,7 @@
         area: { type: 'geojson', data: empty }, slice: { type: 'geojson', data: empty }, hits: { type: 'geojson', data: empty },
       },
       layers: [
-        { id: 'bg', type: 'background', paint: { 'background-color': '#0b0a08' } },
+        { id: 'bg', type: 'background', paint: { 'background-color': '#080a0d' } },
         { id: 'ya', type: 'raster', source: 'ya', paint: { 'raster-saturation': -0.08, 'raster-brightness-max': 0.95 } },
         { id: 'yb', type: 'raster', source: 'yb', paint: { 'raster-opacity': 0, 'raster-saturation': -0.08, 'raster-brightness-max': 0.95 } },
         { id: 'labels', type: 'raster', source: 'labels', paint: { 'raster-opacity': 0.6 } },
@@ -148,7 +148,7 @@
   const COLORS = ['#d9f1ff', '#3fb8c9', '#7fd06a', '#b08a62', '#ff7f9e'];
   function blendYear(ctx, S) {
     const i = Math.min(6, Math.floor(t)), f = t - i, a = imgs[i], b = imgs[i + 1];
-    ctx.fillStyle = '#0b0a08'; ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = '#080a0d'; ctx.fillRect(0, 0, S, S);
     if (a) ctx.drawImage(a, 0, 0, S, S);
     if (b) { ctx.globalAlpha = a ? f : 1; ctx.drawImage(b, 0, 0, S, S); ctx.globalAlpha = 1; }
     return !!(a || b);
@@ -192,9 +192,9 @@
   function knob(label, min, max, val, on, fmt = v => v.toFixed(2), opts = {}) {
     const w = document.createElement('div'); w.className = 'knob'; w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', label);
     const id = 'kg' + Math.random().toString(36).slice(2, 7);
-    w.innerHTML = `<svg viewBox="0 0 44 44"><defs><radialGradient id="${id}" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#4a443a"/><stop offset=".55" stop-color="#262320"/><stop offset="1" stop-color="#141210"/></radialGradient></defs>
-      <path class="trk" fill="none" stroke="#2e2a24" stroke-width="3.5" stroke-linecap="round"/><path class="arc" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="22" cy="22" r="13.5" fill="url(#${id})" stroke="#0c0b09" stroke-width="1"/><line x1="22" y1="22" x2="22" y2="11" stroke="#f1e9da" stroke-width="2.2" stroke-linecap="round"/></svg>
+    w.innerHTML = `<svg viewBox="0 0 44 44"><defs><radialGradient id="${id}" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#3c4652"/><stop offset=".55" stop-color="#1e242b"/><stop offset="1" stop-color="#0f1317"/></radialGradient></defs>
+      <path class="trk" fill="none" stroke="#262e37" stroke-width="3.5" stroke-linecap="round"/><path class="arc" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="22" cy="22" r="13.5" fill="url(#${id})" stroke="#090c0f" stroke-width="1"/><line x1="22" y1="22" x2="22" y2="11" stroke="#eaf4fb" stroke-width="2.2" stroke-linecap="round"/></svg>
       <span class="kl">${opts.short || label.toUpperCase()}</span><span class="kv"></span>`;
     const arc = w.querySelector('.arc'), trk = w.querySelector('.trk'), ln = w.querySelector('line'), kv = w.querySelector('.kv'), def = val;
     if (HELP[label] || opts.help) w.dataset.help = `${label}: ${opts.help || HELP[label]}`;
@@ -236,26 +236,26 @@
     knob('Sens', 0, 1, TCL.sens, v => GZ.setSens(v), f2, { short: 'SENS.' }));
   const wv = $('wtview'), wx = wv.getContext('2d');
   function sizeCanvas(cv) { const r = cv.getBoundingClientRect(), W = Math.max(50, Math.round(r.width * devicePixelRatio)), H = Math.max(30, Math.round(r.height * devicePixelRatio)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; return true; } return false; }
-  // the original look: 64 elevation waveforms stacked north (back) to south (front), the playing one in orange
+  // the original look: 64 elevation waveforms stacked north (back) to south (front), the playing one in blue
   function drawWt() {
-    sizeCanvas(wv); const VW = wv.width, VH = wv.height, k = devicePixelRatio; wx.fillStyle = '#0c0907'; wx.fillRect(0, 0, VW, VH);
+    sizeCanvas(wv); const VW = wv.width, VH = wv.height, k = devicePixelRatio; wx.fillStyle = '#080b0e'; wx.fillRect(0, 0, VW, VH);
     const S = GZ.terrainState();
-    if (!S.wt) { wx.fillStyle = '#6f6a60'; wx.font = `${12 * k}px Inter`; wx.textAlign = 'center'; wx.fillText(pin ? 'reading the shape of the land…' : 'the land’s shape becomes the waveform', VW / 2, VH / 2); $('wtInfo').textContent = ''; return; }
+    if (!S.wt) { wx.fillStyle = '#64717e'; wx.font = `${12 * k}px Inter`; wx.textAlign = 'center'; wx.fillText(pin ? 'reading the shape of the land…' : 'the land’s shape becomes the waveform', VW / 2, VH / 2); $('wtInfo').textContent = ''; return; }
     const F = S.wt.F, N = S.wt.N, d = S.wt.data, fpos = S.pos * (F - 1), step = 2, n = F / step;
     const padL = 18 * k, padT = 26 * k, span = VW - padL - VW * 0.16, dx = (VW * 0.12) / n, dy = (VH - padT - 30 * k) / n, amp = Math.min(34 * k, VH * 0.11);
     for (let j = 0; j < n; j++) {
       const fi = j * step, ox = padL + j * dx, oy = padT + j * dy, base = fi * N, near = Math.abs(fi - fpos) < step;
       wx.beginPath(); for (let i = 0; i < N; i += 2) { const px = ox + i / (N - 1) * span, py = oy - d[base + i] * amp; i ? wx.lineTo(px, py) : wx.moveTo(px, py); }
-      wx.lineTo(ox + span, oy + 40 * k); wx.lineTo(ox, oy + 40 * k); wx.closePath(); wx.fillStyle = '#0c0907'; wx.fill();
+      wx.lineTo(ox + span, oy + 40 * k); wx.lineTo(ox, oy + 40 * k); wx.closePath(); wx.fillStyle = '#080b0e'; wx.fill();
       if (near) continue;
-      wx.strokeStyle = `rgba(255,179,107,${0.18 + 0.5 * j / n})`; wx.lineWidth = k;
+      wx.strokeStyle = `rgba(150,200,235,${0.18 + 0.5 * j / n})`; wx.lineWidth = k;
       wx.beginPath(); for (let i = 0; i < N; i += 2) { const px = ox + i / (N - 1) * span, py = oy - d[base + i] * amp; i ? wx.lineTo(px, py) : wx.moveTo(px, py); } wx.stroke();
     }
     const f0 = Math.floor(fpos), f1 = Math.min(F - 1, f0 + 1), w = fpos - f0, jx = fpos / step, ox = padL + jx * dx, oy = padT + jx * dy;
-    wx.strokeStyle = '#ff8a3d'; wx.lineWidth = 2.2 * k; wx.shadowColor = '#ff8a3d'; wx.shadowBlur = 10 * k; wx.beginPath();
+    wx.strokeStyle = '#7fd4ff'; wx.lineWidth = 2.2 * k; wx.shadowColor = '#7fd4ff'; wx.shadowBlur = 10 * k; wx.beginPath();
     for (let i = 0; i < N; i++) { const v = d[f0 * N + i] * (1 - w) + d[f1 * N + i] * w, px = ox + i / (N - 1) * span, py = oy - v * amp * 1.15; i ? wx.lineTo(px, py) : wx.moveTo(px, py); }
     wx.stroke(); wx.shadowBlur = 0;
-    (S.tr[S.frame] || []).forEach(h => { wx.fillStyle = h.up ? '#ffd36b' : '#4cc7d6'; wx.beginPath(); wx.arc(ox + h.x * span, oy + 10 * k, (2 + h.s * 3) * k, 0, 7); wx.fill(); });
+    (S.tr[S.frame] || []).forEach(h => { wx.fillStyle = h.up ? '#eaf8ff' : '#4cc7d6'; wx.beginPath(); wx.arc(ox + h.x * span, oy + 10 * k, (2 + h.s * 3) * k, 0, 7); wx.fill(); });
     wx.fillStyle = '#a39d90'; wx.font = `${10 * k}px "JetBrains Mono"`; wx.textAlign = 'left'; wx.fillText('N', padL - 12 * k, padT + 4 * k); wx.fillText('S', padL + n * dx - 4 * k, padT + n * dy + 22 * k);
     $('wtInfo').textContent = `· frame ${S.frame + 1}/64 · ${(S.tr[S.frame] || []).length} cliffs`;
   }
@@ -272,21 +272,21 @@
     scx.stroke(); scx.shadowBlur = 0;
   }
   // height map (extract view): drag to choose the slice
-  // local view: the pinned square from above, the playing slice in orange; drag to pick a slice
+  // local view: the pinned square from above, the playing slice in blue; drag to pick a slice
   const lv = $('local'), lx = lv.getContext('2d');
   const pickRow = e => { const r = lv.getBoundingClientRect(); TCL.pos = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); posKnob.setVal(TCL.pos); GZ.refresh(); };
   lv.addEventListener('pointerdown', e => { lv.setPointerCapture(e.pointerId); pickRow(e); });
   lv.addEventListener('pointermove', e => { if (lv.hasPointerCapture(e.pointerId)) pickRow(e); });
   function drawLocal() {
     const W = lv.width, H = lv.height;
-    if (!blendYear(lx, W)) { lx.fillStyle = '#6f6a60'; lx.font = '22px Inter'; lx.textAlign = 'center'; lx.fillText(pin ? 'reading…' : 'pick a place', W / 2, H / 2); return; }
+    if (!blendYear(lx, W)) { lx.fillStyle = '#64717e'; lx.font = '22px Inter'; lx.textAlign = 'center'; lx.fillText(pin ? 'reading…' : 'pick a place', W / 2, H / 2); return; }
     if (detectOn) { if (clsYear !== t) drawCls(); lx.drawImage(cls, 0, 0, W, H); }
     const S = GZ.terrainState();
     if (S.wt) {
       const y = (S.pos * 127 + 0.5) / 128 * H;
       lx.strokeStyle = 'rgba(0,0,0,.5)'; lx.lineWidth = 6; lx.beginPath(); lx.moveTo(0, y); lx.lineTo(W, y); lx.stroke();
       lx.strokeStyle = ACCENT; lx.lineWidth = 3.5; lx.beginPath(); lx.moveTo(0, y); lx.lineTo(W, y); lx.stroke();
-      (S.tr[S.frame] || []).forEach(h => { lx.fillStyle = h.up ? '#ffd36b' : '#4cc7d6'; lx.strokeStyle = '#000'; lx.lineWidth = 1.5; lx.beginPath(); lx.arc(h.x * W, y, 5 + h.s * 6, 0, 7); lx.fill(); lx.stroke(); });
+      (S.tr[S.frame] || []).forEach(h => { lx.fillStyle = h.up ? '#eaf8ff' : '#4cc7d6'; lx.strokeStyle = '#000'; lx.lineWidth = 1.5; lx.beginPath(); lx.arc(h.x * W, y, 5 + h.s * 6, 0, 7); lx.fill(); lx.stroke(); });
       const walk = GZ.walker(); if (walk) { lx.strokeStyle = '#fff'; lx.lineWidth = 2.5; lx.beginPath(); lx.arc(walk.x * W, y, 10, 0, 7); lx.stroke(); }
     }
     lx.font = '700 40px Inter'; lx.textAlign = 'left'; lx.fillStyle = 'rgba(0,0,0,.45)'; lx.fillText(YEARS[Math.round(t)], 18, 54); lx.fillStyle = '#fff'; lx.fillText(YEARS[Math.round(t)], 16, 52);
@@ -298,7 +298,7 @@
     const b = GZ.box(pin.lat, pin.lon), S = GZ.terrainState(), lat = b.n + (b.s - b.n) * S.pos;
     loaded.then(() => {
       map.getSource('slice').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[b.w, lat], [b.e, lat]] } });
-      map.getSource('hits').setData({ type: 'FeatureCollection', features: (S.tr[S.frame] || []).map(h => ({ type: 'Feature', properties: { r: 3 + h.s * 4, c: h.up ? '#ffd36b' : '#4cc7d6' }, geometry: { type: 'Point', coordinates: [b.w + (b.e - b.w) * h.x, lat] } })) });
+      map.getSource('hits').setData({ type: 'FeatureCollection', features: (S.tr[S.frame] || []).map(h => ({ type: 'Feature', properties: { r: 3 + h.s * 4, c: h.up ? '#eaf8ff' : '#4cc7d6' }, geometry: { type: 'Point', coordinates: [b.w + (b.e - b.w) * h.x, lat] } })) });
     });
   }
   // breath & tempo popover

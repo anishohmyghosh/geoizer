@@ -277,7 +277,7 @@
   }
 
   /* 7. RIDGE · the shape of the land, played as a wavetable */
-  const ridge = layer('ridge', 'Ridge', '#ffb36b', 'Terrain shape');
+  const ridge = layer('ridge', 'Ridge', '#a3e0ff', 'Terrain shape');
   ridge.make = () => { ridge.voices = []; };
   ridge.attach = () => {
     accentCents.connect(ridge.filt.detune);
